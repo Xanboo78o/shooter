@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="42" height="22" viewBox="0 0 42 22">
+  <!-- PLACEHOLDER. Faces RIGHT. -->
+  <rect x="2" y="3" width="38" height="6" rx="3" fill="#ff9a5c" stroke="#d1713a" stroke-width="2"/>
+  <rect x="2" y="10" width="24" height="6" rx="3" fill="#c47a4a" stroke="#96552f" stroke-width="2"/>
+  <rect x="7" y="14" width="6" height="6" rx="2" fill="#7d4a2a" stroke="#5c3520" stroke-width="2"/>
+</svg>

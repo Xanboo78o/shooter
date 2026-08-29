@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <!-- PLACEHOLDER -->
+  <rect x="3" y="3" width="42" height="42" rx="7" fill="#b98a52" stroke="#8f6738" stroke-width="3"/>
+  <path d="M3 24h42M24 3v42" stroke="#8f6738" stroke-width="3"/>
+</svg>

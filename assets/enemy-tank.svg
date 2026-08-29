@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">
+  <!-- PLACEHOLDER. Faces RIGHT. -->
+  <rect x="46" y="30" width="20" height="12" rx="5" fill="#c3a8e0" stroke="#8f6fb5" stroke-width="3"/>
+  <rect x="12" y="12" width="44" height="48" rx="12" fill="#9b6cd6" stroke="#7548ad" stroke-width="3"/>
+  <circle cx="42" cy="26" r="4" fill="#331a4f"/>
+  <circle cx="42" cy="46" r="4" fill="#331a4f"/>
+</svg>

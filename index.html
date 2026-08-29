@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>SHOOTER — Xanboo78o Studios</title>
+<style>
+  html,body{margin:0;height:100%;background:#0d0b14;overflow:hidden;color:#e8e4f5;
+            font-family:ui-monospace,SFMono-Regular,monospace;
+            -webkit-user-select:none;user-select:none;}
+  canvas{display:block;touch-action:none;cursor:crosshair;}
+
+  #menu{position:fixed;inset:0;display:grid;place-items:center;background:#0d0b14;z-index:5;}
+  .card{width:min(420px,90vw);display:flex;flex-direction:column;gap:14px;}
+  h1{font-size:26px;margin:0;letter-spacing:4px;}
+  .sub{color:#6f6a86;font-size:12px;margin:-10px 0 6px;letter-spacing:2px;}
+  input{background:#171426;border:1px solid #2b2740;color:#e8e4f5;padding:12px;
+        font:inherit;font-size:15px;border-radius:6px;text-transform:uppercase;}
+  input::placeholder{color:#4d4866;}
+  button{background:#171426;border:1px solid #2b2740;color:#e8e4f5;padding:13px;
+         font:inherit;font-size:14px;border-radius:6px;cursor:pointer;text-align:left;letter-spacing:1px;}
+  button:hover{background:#211d38;border-color:#4d4866;}
+  button.on{background:#2b2450;border-color:#7b6bd4;}
+  button b{color:#8f89ab;font-weight:400;font-size:11px;display:block;margin-top:3px;letter-spacing:0;}
+  .row{display:flex;gap:10px;}
+  .row>*{flex:1;}
+  .code{font-size:38px;letter-spacing:10px;text-align:center;padding:8px 0;}
+  .players{font-size:13px;color:#8f89ab;line-height:1.9;min-height:60px;}
+  .err{color:#ff5a5a;font-size:12px;min-height:14px;}
+  .hide{display:none;}
+  #menu.hide{display:none;}   /* id beats class — this rule has to win or the menu never leaves */
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="menu">
+  <div class="card">
+
+    <div id="scr-home">
+      <h1>SHOOTER</h1>
+      <p class="sub">XANBOO78O STUDIOS</p>
+      <input id="name" placeholder="your name" maxlength="10">
+      <div style="height:10px"></div>
+      <button id="b-create"><span>CREATE A ROOM</span><b>you host. friends type your code.</b></button>
+      <div style="height:8px"></div>
+      <button id="b-joins"><span>JOIN A ROOM</span><b>you got a code off somebody</b></button>
+      <div style="height:8px"></div>
+      <button id="b-solo"><span>SURVIVAL</span><b>alone, endless waves, no internet needed</b></button>
+    </div>
+
+    <div id="scr-join" class="hide">
+      <h1>JOIN</h1>
+      <p class="sub">TYPE THE 4 LETTERS</p>
+      <input id="code" placeholder="CODE" maxlength="4" class="code">
+      <div style="height:10px"></div>
+      <button id="b-join"><span>GO</span></button>
+      <div style="height:8px"></div>
+      <button id="b-back"><span>BACK</span></button>
+      <p class="err" id="err"></p>
+    </div>
+
+    <div id="scr-lobby" class="hide">
+      <h1 id="lobby-code">----</h1>
+      <p class="sub">TELL YOUR FRIENDS THIS CODE</p>
+      <div class="players" id="players"></div>
+      <div id="host-only">
+        <div class="row">
+          <button id="m-dm" class="on"><span>DEATHMATCH</span><b>respawn. first to 15.</b></button>
+          <button id="m-br"><span>BATTLE ROYALE</span><b>one life. ring closes.</b></button>
+        </div>
+        <div style="height:10px"></div>
+        <button id="b-bots"><span>BOTS: 6</span><b>click to change</b></button>
+        <div style="height:10px"></div>
+        <button id="b-start"><span>START</span></button>
+      </div>
+      <p class="err" id="err2"></p>
+    </div>
+
+  </div>
+</div>
+
+<script src="vendor/supabase.js"></script>
+<script type="module">
+import { NET, makeCode } from './js/net.js';
+import { loadArt, startMatch, run, devFire, G } from './js/game.js';
+
+const $ = id => document.getElementById(id);
+const show = id => { for(const s of ['scr-home','scr-join','scr-lobby']) $(s).classList.toggle('hide', s !== id); };
+
+let mode = 'dm', bots = 6;
+$('name').value = localStorage.getItem('sh_name') || '';
+
+function myName(){
+  const n = ($('name').value || '').trim().toUpperCase() || 'P' + (Math.random()*90+10|0);
+  localStorage.setItem('sh_name', n);
+  return n;
+}
+
+function paintLobby(){
+  $('lobby-code').textContent = NET.code;
+  $('players').innerHTML = [...NET.peers.entries()]
+    .map(([id,p]) => (p.host ? '★ ' : '· ') + p.name + (id === NET.me ? '  (you)' : '')).join('<br>')
+    || '· just you so far';
+  $('host-only').classList.toggle('hide', !NET.isHost);
+}
+NET.on('peers', paintLobby);
+
+$('b-solo').onclick = () => {
+  NET.name = myName();
+  $('menu').classList.add('hide');
+  startMatch('solo', 0);
+};
+
+$('b-create').onclick = async () => {
+  const name = myName();
+  try {
+    await NET.join(makeCode(), name, true);
+    show('scr-lobby'); paintLobby();
+  } catch(e){ $('err2').textContent = 'could not connect: ' + e.message; show('scr-lobby'); }
+};
+
+$('b-joins').onclick = () => { show('scr-join'); $('code').focus(); };
+$('b-back').onclick  = () => show('scr-home');
+
+$('b-join').onclick = async () => {
+  const code = ($('code').value || '').trim().toUpperCase();
+  if(code.length !== 4){ $('err').textContent = 'needs to be 4 letters'; return; }
+  $('err').textContent = 'connecting…';
+  try {
+    await NET.join(code, myName(), false);
+    show('scr-lobby'); paintLobby();
+  } catch(e){ $('err').textContent = 'could not connect: ' + e.message; }
+};
+
+$('m-dm').onclick = () => { mode = 'dm'; $('m-dm').classList.add('on'); $('m-br').classList.remove('on'); };
+$('m-br').onclick = () => { mode = 'br'; $('m-br').classList.add('on'); $('m-dm').classList.remove('on'); };
+$('b-bots').onclick = () => { bots = bots >= 12 ? 0 : bots + 3; $('b-bots').firstElementChild.textContent = 'BOTS: ' + bots; };
+
+$('b-start').onclick = () => {
+  NET.send('start', {mode, bots});
+  $('menu').classList.add('hide');
+  startMatch(mode, bots);
+};
+
+NET.on('start', () => $('menu').classList.add('hide'));
+
+window.SH = { G, NET, startMatch, devFire };   // debug handle, same idea as window.BP / window.CBW
+
+loadArt().then(run);
+</script>
+</body>
+</html>
